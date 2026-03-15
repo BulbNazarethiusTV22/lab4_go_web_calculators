@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Лабораторна робота №4 — Go Web</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 32px; background:#f5f6fa; }
+.container { max-width: 920px; margin: 0 auto; }
+.tabs { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+.tab { padding:10px 14px; background:#e5e7eb; border-radius:10px; text-decoration:none; color:#111827; }
+.tab.active { background:#c7d2fe; font-weight:700; }
+.card { background:white; border-radius:12px; padding:18px; box-shadow:0 1px 6px rgba(0,0,0,0.08); margin-bottom:16px; }
+h1,h2 { margin-top:0; }
+input { width:100%; max-width:340px; margin:6px 0 12px 0; padding:8px 10px; }
+button { padding:10px 14px; cursor:pointer; }
+.result { background:#eef2ff; padding:14px; white-space:pre-line; border-radius:10px; }
+.error { background:#fee2e2; padding:14px; white-space:pre-line; border-radius:10px; color:#991b1b; }
+label { display:block; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Калькулятори КЗ (Go Web)</h1>
+
+  <div class="tabs">
+    <a class="tab {{if eq .Active "cable"}}active{{end}}" href="/cable">1. Кабель</a>
+    <a class="tab {{if eq .Active "bus"}}active{{end}}" href="/bus">2. Шини 10 кВ</a>
+    <a class="tab {{if eq .Active "substation"}}active{{end}}" href="/substation">3. Підстанція</a>
+  </div>
+
+  {{if eq .Active "cable"}}
+  <div class="card">
+    <h2>1. Вибір перерізу кабелю</h2>
+    <form action="/cable" method="post">
+      <label>Iкз (A)</label>
+      <input name="current" value="{{index .Values "current"}}">
+      <label>t (с)</label>
+      <input name="time" value="{{index .Values "time"}}">
+      <label>J (A/мм²)</label>
+      <input name="density" value="{{index .Values "density"}}">
+      <br><button type="submit">Розрахувати</button>
+    </form>
+  </div>
+  {{end}}
+
+  {{if eq .Active "bus"}}
+  <div class="card">
+    <h2>2. Струми КЗ на шинах 10 кВ</h2>
+    <form action="/bus" method="post">
+      <label>U (кВ)</label>
+      <input name="u" value="{{index .Values "u"}}">
+      <label>Sкз (МВА)</label>
+      <input name="skz" value="{{index .Values "skz"}}">
+      <label>Sном (МВА)</label>
+      <input name="snom" value="{{index .Values "snom"}}">
+      <label>Sб (МВА)</label>
+      <input name="sb" value="{{index .Values "sb"}}">
+      <br><button type="submit">Розрахувати</button>
+    </form>
+  </div>
+  {{end}}
+
+  {{if eq .Active "substation"}}
+  <div class="card">
+    <h2>3. КЗ підстанції ХПнЕМ</h2>
+    <form action="/substation" method="post">
+      <label>U (кВ)</label>
+      <input name="voltage" value="{{index .Values "voltage"}}">
+      <label>Sном (МВА)</label>
+      <input name="power" value="{{index .Values "power"}}">
+      <br><button type="submit">Розрахувати</button>
+    </form>
+  </div>
+  {{end}}
+
+  {{if .Error}}
+    <div class="error">{{.Error}}</div>
+  {{end}}
+
+  {{if .Output}}
+    <div class="result">{{.Output}}</div>
+  {{end}}
+</div>
+</body>
+</html>
